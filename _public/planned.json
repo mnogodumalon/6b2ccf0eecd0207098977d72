@@ -1,4 +1,53 @@
 {
   "version": 1,
-  "pages": []
+  "pages": [
+    {
+      "slug": "stoerung-melden",
+      "component": "designed/StoerungMelden",
+      "title": "Stoerung melden",
+      "endpoints": [
+        {
+          "entity": "kunden",
+          "op": "create",
+          "fields": [
+            "ort",
+            "plz",
+            "email",
+            "strasse",
+            "telefon",
+            "hausnummer",
+            "kunde_vorname",
+            "kunde_nachname"
+          ],
+          "typed": [
+            "ort",
+            "plz",
+            "email",
+            "strasse",
+            "telefon",
+            "hausnummer",
+            "kunde_vorname"
+          ]
+        },
+        {
+          "entity": "auftraege",
+          "op": "create",
+          "fields": [
+            "kunde",
+            "titel",
+            "beschreibung"
+          ],
+          "preset_fields": {
+            "art": "reparatur",
+            "status": "neu",
+            "prioritaet": "normal"
+          },
+          "main": true,
+          "typed": [
+            "beschreibung"
+          ]
+        }
+      ]
+    }
+  ]
 }

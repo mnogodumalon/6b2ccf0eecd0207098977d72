@@ -32,7 +32,7 @@ export const PLAN_SENTENCES: Record<string, string[]> = {
   "rechnung-stellen": [
     "Legt an: rechnungen",
     "Ändert: auftraege",
-    "Automatisch: rechnungsdatum (heutiges Datum, automatisch), bezahlt (fester Wert „false“), status (fester Wert „abgerechnet“)"
+    "Automatisch: bezahlt (fester Wert „false“), rechnungsdatum (heutiges Datum, automatisch), status (fester Wert „abgerechnet“)"
   ]
 };
 
@@ -46,9 +46,9 @@ export const NOUNS: Record<string, { one: string; many: string }> = {
     "one": "Kunde",
     "many": "Kunden"
   },
-  "mitarbeiter": {
-    "one": "Mitarbeiter",
-    "many": "Mitarbeiter"
+  "material": {
+    "one": "Material",
+    "many": "Material"
   },
   "auftraege": {
     "one": "Auftrag",
@@ -58,13 +58,13 @@ export const NOUNS: Record<string, { one: string; many: string }> = {
     "one": "Einsatz",
     "many": "Einsätze"
   },
-  "material": {
-    "one": "Material",
-    "many": "Material"
-  },
   "rechnungen": {
     "one": "Rechnung",
     "many": "Rechnungen"
+  },
+  "mitarbeiter": {
+    "one": "Mitarbeiter",
+    "many": "Mitarbeiter"
   }
 };
 

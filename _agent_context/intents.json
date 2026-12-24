@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "flows": [
+    {
+      "path": "/intents/auftrag-anlegen",
+      "label": "Auftrag anlegen",
+      "description": "Neuen Auftrag für einen Kunden erfassen, mit Art, Priorität und Einsatzort.",
+      "file": "src/pages/intents/AuftragAnlegenPage.tsx",
+      "summary": "/**\n * Auftrag anlegen — 4-Schritt-Wizard.\n * Steps: 1) Kunden auswählen → 2) Titel, Art & Priorität → 3) Einsatzort setzen → 4) Prüfen & anlegen.\n * Reads: kunden. Writes: auftraege (status=neu, fest).\n * Composes: IntentWizardShell, EntitySelectStep, Bound, StepNav, SummaryStep, SuccessStep.\n */",
+      "components": [
+        "Bound",
+        "EntitySelectStep",
+        "IntentWizardShell",
+        "StepNav",
+        "SuccessStep",
+        "SummaryStep",
+        "WizardStep"
+      ],
+      "writes": []
+    },
+    {
+      "path": "/intents/einsatz-planen",
+      "label": "Einsatz planen",
+      "description": "Einem offenen Auftrag einen Mitarbeiter mit Beginn und Ende zuweisen, ohne Doppelbelegung; der Auftrag wird geplant.",
+      "file": "src/pages/intents/EinsatzPlanenPage.tsx",
+      "summary": "/**\n * Einsatz planen — 3-Schritt-Wizard.\n * Steps: 1) Offenen Auftrag auswählen → 2) Mitarbeiter auswählen → 3) Beginn, Ende und Notiz → Prüfen & planen.\n * Reads: auftraege, mitarbeiter, einsaetze (Belegung). Writes: einsaetze (create), auftraege (status=geplant).\n * Composes: IntentWizardShell, EntitySelectStep, Bound, StepNav, SummaryStep, SuccessStep.\n */",
+      "components": [
+        "Bound",
+        "EntitySelectStep",
+        "IntentWizardShell",
+        "StepNav",
+        "SuccessStep",
+        "SummaryStep",
+        "WizardStep"
+      ],
+      "writes": []
+    },
+    {
+      "path": "/intents/material-erfassen",
+      "label": "Material erfassen",
+      "description": "Zu einem laufenden Auftrag mehrere Materialpositionen erfassen.",
+      "file": "src/pages/intents/MaterialErfassenPage.tsx",
+      "summary": "/**\n * Material erfassen — 3-Schritt-Wizard.\n * Steps: 1) Auftrag wählen → 2) Mehrere Materialpositionen erfassen → 3) Prüfen & anlegen.\n * Reads: auftraege (laufende Aufträge). Writes: material (mehrere Einträge pro Durchlauf).\n * Composes: IntentWizardShell, EntitySelectStep, ListEntries, Bound, StepNav, SummaryStep, SuccessStep.\n */",
+      "components": [
+        "Bound",
+        "EntitySelectStep",
+        "IntentWizardShell",
+        "ListEntries",
+        "StepNav",
+        "SuccessStep",
+        "SummaryStep",
+        "WizardStep"
+      ],
+      "writes": []
+    },
+    {
+      "path": "/intents/rechnung-stellen",
+      "label": "Rechnung stellen",
+      "description": "Für einen erledigten Auftrag eine Rechnung anlegen und den Auftrag auf abgerechnet setzen.",
+      "file": "src/pages/intents/RechnungStellenPage.tsx",
+      "summary": "/**\n * Rechnung stellen — 3-Schritt-Wizard mit Prüfung.\n * Steps: 1) Erledigten Auftrag wählen → 2) Rechnungsnummer, Betrag, Fälligkeit → 3) PDF anhängen → 4) Prüfen & anlegen.\n * Reads: auftraege (nur erledigte), rechnungen (Nummer eindeutig). Writes: rechnungen (create), auftraege (status → abgerechnet).\n * Composes: IntentWizardShell, EntitySelectStep, Bound, StepNav, SummaryStep, SuccessStep.\n */",
+      "components": [
+        "Bound",
+        "EntitySelectStep",
+        "IntentWizardShell",
+        "StepNav",
+        "SuccessStep",
+        "SummaryStep",
+        "WizardStep"
+      ],
+      "writes": []
+    }
+  ],
+  "unregistered_pages": []
+}

@@ -1,7 +1,7 @@
 /**
  * useRechnungStellenFlow — the plumbing of the flow « Rechnung stellen », generated from the plan.
  *
- * Writes `rechnungen`: asks `auftrag`, `rechnungsnummer`, `betrag`, `faellig_am`, `rechnung_pdf`; sets `rechnungsdatum`, `bezahlt` itself.
+ * Writes `rechnungen`: asks `betrag`, `auftrag`, `faellig_am`, `rechnung_pdf`, `rechnungsnummer`; sets `bezahlt`, `rechnungsdatum` itself.
 Changes `auftraege`: the record to change is picked (`flow.pick('auftraege')`), the form is prefilled with its values; ; sets `status` itself.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
@@ -17,16 +17,16 @@ Changes `auftraege`: the record to change is picked (`flow.pick('auftraege')`), 
  *   messages  the sentence for an empty required field, per field
  *
  *   const flow = useRechnungStellenFlow({
- *     steps: { auftraege: 1, auftrag: 2, rechnungsnummer: 3, betrag: 3, faellig_am: 3, rechnung_pdf: 3 },
+ *     steps: { auftraege: 1, auftrag: 2, betrag: 3, faellig_am: 3, rechnung_pdf: 3, rechnungsnummer: 3 },
  *     items: { auftrag: r => ({ id: r.id, title: fieldText(r, 'titel') }) },
  *   });
  *   <IntentWizardShell forms={flow.forms} draftKey={flow.draftKey} …>
  *     <EntitySelectStep {...flow.picks.auftrag.select} {...flow.pick('auftrag')} />
  *     // the record this flow changes: <EntitySelectStep {...flow.picks.auftraege.select} {...flow.pick('auftraege')} />
- *     <Bound form={flow.forms.rechnungen} name="rechnungsnummer" />
  *     <Bound form={flow.forms.rechnungen} name="betrag" />
  *     <Bound form={flow.forms.rechnungen} name="faellig_am" />
  *     <Bound form={flow.forms.rechnungen} name="rechnung_pdf" />
+ *     <Bound form={flow.forms.rechnungen} name="rechnungsnummer" />
  *     <StepNav onNext={() => flow.validateStep(n)} />
  *     {!flow.submit.done && <SummaryStep forms={flow.formList} submit={flow.submit} />}
  *     {flow.submit.result && <SuccessStep result={flow.submit.result} forms={flow.formList} submit={flow.submit} undo={flow.undo} />}
@@ -137,10 +137,10 @@ export function useRechnungStellenFlow(options: RechnungStellenFlowOptions = {})
   const steps = { ...DEFAULT_STEPS, ...(options.steps ?? {}) } as Record<string, number>;
   const [auftraegeTargetId, setAuftraegeTargetId] = useState<string | null>(null);
   const rechnungen = useStepForm('rechnungen', {
-    fields: ["auftrag", "rechnungsnummer", "betrag", "faellig_am", "rechnung_pdf"],
-    steps: only(steps, ["auftrag", "rechnungsnummer", "betrag", "faellig_am", "rechnung_pdf"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["auftrag", "rechnungsnummer", "betrag", "faellig_am", "rechnung_pdf"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["auftrag", "rechnungsnummer", "betrag", "faellig_am", "rechnung_pdf"]),
+    fields: ["betrag", "auftrag", "faellig_am", "rechnung_pdf", "rechnungsnummer"],
+    steps: only(steps, ["betrag", "auftrag", "faellig_am", "rechnung_pdf", "rechnungsnummer"]) as Record<string, number>,
+    initial: only(options.initial as FormValues | undefined, ["betrag", "auftrag", "faellig_am", "rechnung_pdf", "rechnungsnummer"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["betrag", "auftrag", "faellig_am", "rechnung_pdf", "rechnungsnummer"]),
   });
   const auftraege = useStepForm('auftraege', {
     fields: [],
@@ -195,8 +195,8 @@ export function useRechnungStellenFlow(options: RechnungStellenFlowOptions = {})
     {
       key: 'rechnungen', entity: 'rechnungen', form: rechnungen, label: nounOne('rechnungen', entityLabel('rechnungen')), primary: true,
       values: (): FormValues => ({
-        rechnungsdatum: policyFixedValue('rechnungen', 'rechnungsdatum') ?? todayIso(),
         bezahlt: policyFixedValue('rechnungen', 'bezahlt') ?? false,
+        rechnungsdatum: policyFixedValue('rechnungen', 'rechnungsdatum') ?? todayIso(),
       }),
 
       // the review shows what this step sets itself — changeable on „Deine Anwendung“, not here
@@ -249,10 +249,10 @@ export function useRechnungStellenFlow(options: RechnungStellenFlowOptions = {})
       if (kind === 'bool') return raw === 'true' || raw === '1' || raw === 'ja';
       return raw;
     };
-    { const v = linkedParams.get('rechnungsnummer'); if (v !== null && isEmptyValue(rechnungen.get('rechnungsnummer'))) (rechnungen.set as (k: string, v: unknown) => void)('rechnungsnummer', coerce(rechnungen, 'rechnungsnummer', v)); }
     { const v = linkedParams.get('betrag'); if (v !== null && isEmptyValue(rechnungen.get('betrag'))) (rechnungen.set as (k: string, v: unknown) => void)('betrag', coerce(rechnungen, 'betrag', v)); }
     { const v = linkedParams.get('faellig_am'); if (v !== null && isEmptyValue(rechnungen.get('faellig_am'))) (rechnungen.set as (k: string, v: unknown) => void)('faellig_am', coerce(rechnungen, 'faellig_am', v)); }
     { const v = linkedParams.get('rechnung_pdf'); if (v !== null && isEmptyValue(rechnungen.get('rechnung_pdf'))) (rechnungen.set as (k: string, v: unknown) => void)('rechnung_pdf', coerce(rechnungen, 'rechnung_pdf', v)); }
+    { const v = linkedParams.get('rechnungsnummer'); if (v !== null && isEmptyValue(rechnungen.get('rechnungsnummer'))) (rechnungen.set as (k: string, v: unknown) => void)('rechnungsnummer', coerce(rechnungen, 'rechnungsnummer', v)); }
     {
       const cur = forms.rechnungen.get('auftrag');
       const fromLink = linkedParams.get('auftrag');

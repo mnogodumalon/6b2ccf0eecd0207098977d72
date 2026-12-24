@@ -1,7 +1,7 @@
 /**
  * useMaterialErfassenFlow — the plumbing of the flow « Material erfassen », generated from the plan.
  *
- * Writes `material` SEVERAL times — one record per entry of `flow.lists.material`; the form is the editor of one entry: asks `auftrag`, `bezeichnung`, `menge`, `einzelpreis`.
+ * Writes `material` SEVERAL times — one record per entry of `flow.lists.material`; the form is the editor of one entry: asks `menge`, `auftrag`, `bezeichnung`, `einzelpreis`.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
  * the plan), and the submit plan with its fixed and derived values. A page
@@ -23,12 +23,12 @@
  *   filled editor as one more entry and needs at least one entry.
  *
  *   const flow = useMaterialErfassenFlow({
- *     steps: { auftrag: 1, bezeichnung: 2, menge: 2, einzelpreis: 2 },
+ *     steps: { auftrag: 1, menge: 2, bezeichnung: 2, einzelpreis: 2 },
  *     items: { auftrag: r => ({ id: r.id, title: fieldText(r, 'titel') }) },
  *   });
  *   <IntentWizardShell forms={flow.forms} draftKey={flow.draftKey} …>
  *     <EntitySelectStep {...flow.picks.auftrag.select} {...flow.pick('auftrag')} />
- *     <ListEntries list={flow.lists.material}><Bound form={flow.forms.material} name="bezeichnung" /><Bound form={flow.forms.material} name="menge" /><Bound form={flow.forms.material} name="einzelpreis" /></ListEntries>
+ *     <ListEntries list={flow.lists.material}><Bound form={flow.forms.material} name="menge" /><Bound form={flow.forms.material} name="bezeichnung" /><Bound form={flow.forms.material} name="einzelpreis" /></ListEntries>
  *     <StepNav onNext={() => flow.validateStep(n)} />
  *     {!flow.submit.done && <SummaryStep forms={flow.formList} submit={flow.submit} />}
  *     {flow.submit.result && <SuccessStep result={flow.submit.result} forms={flow.formList} submit={flow.submit} />}
@@ -116,10 +116,10 @@ function hasValues(form: StepForm, keys: readonly string[] = form.keys): boolean
 export function useMaterialErfassenFlow(options: MaterialErfassenFlowOptions = {}) {
   const steps = { ...DEFAULT_STEPS, ...(options.steps ?? {}) } as Record<string, number>;
   const material = useStepForm('material', {
-    fields: ["auftrag", "bezeichnung", "menge", "einzelpreis"],
-    steps: only(steps, ["auftrag", "bezeichnung", "menge", "einzelpreis"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["auftrag", "bezeichnung", "menge", "einzelpreis"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["auftrag", "bezeichnung", "menge", "einzelpreis"]),
+    fields: ["menge", "auftrag", "bezeichnung", "einzelpreis"],
+    steps: only(steps, ["menge", "auftrag", "bezeichnung", "einzelpreis"]) as Record<string, number>,
+    initial: only(options.initial as FormValues | undefined, ["menge", "auftrag", "bezeichnung", "einzelpreis"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["menge", "auftrag", "bezeichnung", "einzelpreis"]),
   });
   const [materialEntries, setMaterialEntries] = useState<ListEntry[]>(() => readJourneyExtra<ListEntry[]>('material-erfassen', 'list:material') ?? []);
   useEffect(() => { writeJourneyExtra('material-erfassen', 'list:material', materialEntries.length ? materialEntries : null); }, [materialEntries]);
@@ -267,7 +267,7 @@ export function useMaterialErfassenFlow(options: MaterialErfassenFlowOptions = {
   /** Validate every field the wizard asks in step `n` — for StepNav.onNext. */
   const validateStep = (n: number): boolean =>
     formList.every(f => f.validate(f.keys.filter(k => steps[k] === n)))    // the list's step: a filled editor is taken as one more entry; at least one entry is needed
-    && (steps['auftrag'] !== n || (hasValues(material) ? lists.material.add() : materialEntries.length > 0 || material.validate()));
+    && (steps['menge'] !== n || (hasValues(material) ? lists.material.add() : materialEntries.length > 0 || material.validate()));
   const reset = () => { submit.reset(); formList.forEach(f => f.reset()); material.reset(); setMaterialEntries([]); };
 
   return {

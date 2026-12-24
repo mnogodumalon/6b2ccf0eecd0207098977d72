@@ -71,7 +71,35 @@ export interface EntryDesign {
 }
 
 /** slug → the design of an ENTRY page. Empty when the plan has no such page. */
-export const ENTRY_DESIGNS: Record<string, EntryDesign> = {};
+export const ENTRY_DESIGNS: Record<string, EntryDesign> = {
+  "stoerung-melden": {
+    "head": "plain",
+    "eyebrow": "",
+    "lead": "Beschreiben Sie kurz, was nicht funktioniert – wir melden uns so schnell wie möglich.",
+    "facts": [],
+    "subject": "card",
+    "question": "Was ist die Störung?",
+    "fields": [
+      "titel",
+      "beschreibung"
+    ],
+    "labels": {
+      "titel": "Worum geht es?",
+      "beschreibung": "Beschreibung der Störung"
+    },
+    "placeholders": {
+      "titel": "z. B. Steckdose in der Küche ohne Strom",
+      "beschreibung": "Was ist passiert? Seit wann? Wo genau?"
+    },
+    "send": "Störung melden",
+    "thanks": "Danke, Ihre Störungsmeldung ist bei uns eingegangen.",
+    "another": "Weitere Störung melden",
+    "code": "hide",
+    "entries": "hidden",
+    "steps": [],
+    "review": false
+  }
+};
 
 /** How a page visitors only READ looks (shape `list`: a directory, a map, the dates). Decided by the plan's
  *  design call, held against the page's columns before the code (`page_hooks.list_design`). */
@@ -156,7 +184,20 @@ export interface PageSection {
 }
 
 /** slug → the page's sections, in drawing order. Empty when no page is designed. */
-export const PAGE_SECTIONS: Record<string, PageSection[]> = {};
+export const PAGE_SECTIONS: Record<string, PageSection[]> = {
+  "stoerung-melden": [
+    {
+      "type": "fields",
+      "source": "kunden",
+      "role": "parent"
+    },
+    {
+      "type": "fields",
+      "source": "auftraege",
+      "role": "main"
+    }
+  ]
+};
 
 /** slug → the page's blocks, in drawing order. */
 const MAIN_BLOCKS: Record<string, DesignBlock[]> = {

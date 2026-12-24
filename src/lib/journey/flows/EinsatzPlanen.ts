@@ -1,7 +1,7 @@
 /**
  * useEinsatzPlanenFlow — the plumbing of the flow « Einsatz planen », generated from the plan.
  *
- * Writes `einsaetze`: asks `auftrag`, `mitarbeiter`, `beginn`, `ende`, `notiz`.
+ * Writes `einsaetze`: asks `ende`, `notiz`, `beginn`, `auftrag`, `mitarbeiter`.
 Changes `auftraege`: the record to change is picked (`flow.pick('auftraege')`), the form is prefilled with its values; ; sets `status` itself.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
@@ -17,16 +17,16 @@ Changes `auftraege`: the record to change is picked (`flow.pick('auftraege')`), 
  *   messages  the sentence for an empty required field, per field
  *
  *   const flow = useEinsatzPlanenFlow({
- *     steps: { auftraege: 1, auftrag: 2, mitarbeiter: 3, beginn: 4, ende: 4, notiz: 4 },
+ *     steps: { auftraege: 1, auftrag: 2, mitarbeiter: 3, ende: 4, notiz: 4, beginn: 4 },
  *     items: { auftrag: r => ({ id: r.id, title: fieldText(r, 'titel') }) },
  *   });
  *   <IntentWizardShell forms={flow.forms} draftKey={flow.draftKey} …>
  *     <EntitySelectStep {...flow.picks.auftrag.select} {...flow.pick('auftrag')} />
  *     <EntitySelectStep {...flow.picks.mitarbeiter.select} {...flow.pick('mitarbeiter')} />
  *     // the record this flow changes: <EntitySelectStep {...flow.picks.auftraege.select} {...flow.pick('auftraege')} />
- *     <Bound form={flow.forms.einsaetze} name="beginn" />
  *     <Bound form={flow.forms.einsaetze} name="ende" />
  *     <Bound form={flow.forms.einsaetze} name="notiz" />
+ *     <Bound form={flow.forms.einsaetze} name="beginn" />
  *     <StepNav onNext={() => flow.validateStep(n)} />
  *     {!flow.submit.done && <SummaryStep forms={flow.formList} submit={flow.submit} />}
  *     {flow.submit.result && <SuccessStep result={flow.submit.result} forms={flow.formList} submit={flow.submit} undo={flow.undo} />}
@@ -139,10 +139,10 @@ export function useEinsatzPlanenFlow(options: EinsatzPlanenFlowOptions = {}) {
   const steps = { ...DEFAULT_STEPS, ...(options.steps ?? {}) } as Record<string, number>;
   const [auftraegeTargetId, setAuftraegeTargetId] = useState<string | null>(null);
   const einsaetze = useStepForm('einsaetze', {
-    fields: ["auftrag", "mitarbeiter", "beginn", "ende", "notiz"],
-    steps: only(steps, ["auftrag", "mitarbeiter", "beginn", "ende", "notiz"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["auftrag", "mitarbeiter", "beginn", "ende", "notiz"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["auftrag", "mitarbeiter", "beginn", "ende", "notiz"]),
+    fields: ["ende", "notiz", "beginn", "auftrag", "mitarbeiter"],
+    steps: only(steps, ["ende", "notiz", "beginn", "auftrag", "mitarbeiter"]) as Record<string, number>,
+    initial: only(options.initial as FormValues | undefined, ["ende", "notiz", "beginn", "auftrag", "mitarbeiter"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["ende", "notiz", "beginn", "auftrag", "mitarbeiter"]),
   });
   const auftraege = useStepForm('auftraege', {
     fields: [],
@@ -247,9 +247,9 @@ export function useEinsatzPlanenFlow(options: EinsatzPlanenFlowOptions = {}) {
       if (kind === 'bool') return raw === 'true' || raw === '1' || raw === 'ja';
       return raw;
     };
-    { const v = linkedParams.get('beginn'); if (v !== null && isEmptyValue(einsaetze.get('beginn'))) (einsaetze.set as (k: string, v: unknown) => void)('beginn', coerce(einsaetze, 'beginn', v)); }
     { const v = linkedParams.get('ende'); if (v !== null && isEmptyValue(einsaetze.get('ende'))) (einsaetze.set as (k: string, v: unknown) => void)('ende', coerce(einsaetze, 'ende', v)); }
     { const v = linkedParams.get('notiz'); if (v !== null && isEmptyValue(einsaetze.get('notiz'))) (einsaetze.set as (k: string, v: unknown) => void)('notiz', coerce(einsaetze, 'notiz', v)); }
+    { const v = linkedParams.get('beginn'); if (v !== null && isEmptyValue(einsaetze.get('beginn'))) (einsaetze.set as (k: string, v: unknown) => void)('beginn', coerce(einsaetze, 'beginn', v)); }
     {
       const cur = forms.einsaetze.get('auftrag');
       const fromLink = linkedParams.get('auftrag');
