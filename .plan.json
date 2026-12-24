@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Ich baue eine Auftragsabwicklung für deinen Elektro-Handwerksbetrieb. Kunden mit Adresse und Kontaktdaten haben Aufträge mit Art, Priorität, Status und Einsatzort auf der Karte. Mitarbeiter werden über Einsätze mit Beginn, Ende und Notiz den Aufträgen zugeordnet. Material und Rechnungen (mit PDF, Fälligkeit und Bezahlt-Kennzeichen) hängen am Auftrag. Die Übersicht zeigt Einsatzplanung je Mitarbeiter, Auftragstafel nach Status, Karte der Einsatzorte, offene Rechnungen und Umsatz je Monat.",
+    "outside_users": [],
+    "roles": [
+      "Büro / Disposition",
+      "Geschäftsführung",
+      "Monteure"
+    ],
+    "main_tasks": [
+      "Auftrag mit Kunde anlegen",
+      "Einsatz planen",
+      "Material erfassen",
+      "Rechnung stellen und Zahlung verfolgen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Büro / Disposition",
+        "role": "datenverarbeitung",
+        "apps": [
+          "kunden",
+          "auftraege",
+          "einsaetze",
+          "material",
+          "rechnungen",
+          "mitarbeiter"
+        ]
+      },
+      {
+        "persona": "Geschäftsführung",
+        "role": "administrator",
+        "apps": [
+          "kunden",
+          "auftraege",
+          "einsaetze",
+          "material",
+          "rechnungen",
+          "mitarbeiter"
+        ]
+      },
+      {
+        "persona": "Monteure",
+        "role": "standard",
+        "apps": [
+          "einsaetze",
+          "material",
+          "auftraege",
+          "kunden",
+          "mitarbeiter"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "auftrag-anlegen",
+      "label": {
+        "de": "Auftrag anlegen",
+        "en": "Create job"
+      },
+      "description": "Neuen Auftrag für einen Kunden erfassen, mit Art, Priorität und Einsatzort.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "auftraege",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "kunde": "picked",
+            "titel": "user",
+            "beschreibung": "user",
+            "art": "user",
+            "prioritaet": "user",
+            "einsatzort": "user",
+            "status": "fixed:neu"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `auftrag-anlegen` — Auftrag anlegen\nNeuen Auftrag für einen Kunden erfassen, mit Art, Priorität und Einsatzort.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAuftragAnlegenFlow } from '@/lib/journey/flows/AuftragAnlegen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: kunde), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Kunden auswählen\n2. Titel, Beschreibung, Art und Priorität eingeben\n3. Einsatzort auf der Karte setzen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `auftraege`:\n    - `kunde`: from the record the user picks in this flow\n    - `titel`: the user enters it (bind it through the layer: form.field/…)\n    - `beschreibung`: the user enters it (bind it through the layer: form.field/…)\n    - `art`: the user enters it (bind it through the layer: form.field/…)\n    - `prioritaet`: the user enters it (bind it through the layer: form.field/…)\n    - `einsatzort`: the user enters it (bind it through the layer: form.field/…)\n    - `status`: fixed value `neu` — set it in the plan step's values, never ask\n\n## Reads\n- `kunden` columns kunde_vorname, kunde_nachname, firma, ort\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Anlegen“ sets status=neu; „Anlegen und Einsatz planen“ sets status=neu\n- shows: `auftraege.titel`, `auftraege.status`\n- next flows to offer: `einsatz-planen`\n\n## Never write these — another flow or a tool owns them\n- `einsaetze.auftrag` (owner: intent `einsatz-planen`)\n- `einsaetze.mitarbeiter` (owner: intent `einsatz-planen`)\n- `einsaetze.beginn` (owner: intent `einsatz-planen`)\n- `einsaetze.ende` (owner: intent `einsatz-planen`)\n- `einsaetze.notiz` (owner: intent `einsatz-planen`)\n- `material.auftrag` (owner: intent `material-erfassen`)\n- `material.bezeichnung` (owner: intent `material-erfassen`)\n- `material.menge` (owner: intent `material-erfassen`)\n- `material.einzelpreis` (owner: intent `material-erfassen`)\n- `rechnungen.auftrag` (owner: intent `rechnung-stellen`)\n- `rechnungen.rechnungsnummer` (owner: intent `rechnung-stellen`)\n- `rechnungen.rechnungsdatum` (owner: intent `rechnung-stellen`)\n- `rechnungen.betrag` (owner: intent `rechnung-stellen`)\n- `rechnungen.faellig_am` (owner: intent `rechnung-stellen`)\n- `rechnungen.bezahlt` (owner: intent `rechnung-stellen`)\n- `rechnungen.rechnung_pdf` (owner: intent `rechnung-stellen`)\n"
+    },
+    {
+      "slug": "einsatz-planen",
+      "label": {
+        "de": "Einsatz planen",
+        "en": "Schedule assignment"
+      },
+      "description": "Einem offenen Auftrag einen Mitarbeiter mit Beginn und Ende zuweisen, ohne Doppelbelegung; der Auftrag wird geplant.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "einsaetze",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "auftrag": "picked",
+            "mitarbeiter": "picked",
+            "beginn": "user",
+            "ende": "user",
+            "notiz": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "auftraege",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:geplant"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `einsatz-planen` — Einsatz planen\nEinem offenen Auftrag einen Mitarbeiter mit Beginn und Ende zuweisen, ohne Doppelbelegung; der Auftrag wird geplant.\n\n## Your hook — import it, never rebuild what it owns\n`import { useEinsatzPlanenFlow } from '@/lib/journey/flows/EinsatzPlanen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: auftrag, mitarbeiter), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `auftraege`: `{...flow.picks.auftraege.select} {...flow.pick('auftraege')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offenen Auftrag auswählen\n2. Mitarbeiter auswählen\n3. Beginn, Ende und Notiz eingeben\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `einsaetze`:\n    - `auftrag`: from the record the user picks in this flow\n    - `mitarbeiter`: from the record the user picks in this flow\n    - `beginn`: the user enters it (bind it through the layer: form.field/…)\n    - `ende`: the user enters it (bind it through the layer: form.field/…)\n    - `notiz`: the user enters it (bind it through the layer: form.field/…)\n- updates `auftraege`:\n    - `status`: fixed value `geplant` — set it in the plan step's values, never ask\n\n## Reads\n- `auftraege` columns titel, kunde, art, prioritaet, status\n- `mitarbeiter` columns mitarbeiter_vorname, mitarbeiter_nachname, qualifikation\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- no_overlap (from=`einsaetze.beginn`, to=`einsaetze.ende`, resource=`einsaetze.mitarbeiter`) — message: „Der Mitarbeiter hat in diesem Zeitraum bereits einen Einsatz.“\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Planung zurücknehmen“ sets status=neu\n- shows: `einsaetze.beginn`, `einsaetze.ende`\n- next flows to offer: `material-erfassen`\n\n## Never write these — another flow or a tool owns them\n- `auftraege.kunde` (owner: intent `auftrag-anlegen`)\n- `auftraege.titel` (owner: intent `auftrag-anlegen`)\n- `auftraege.beschreibung` (owner: intent `auftrag-anlegen`)\n- `auftraege.art` (owner: intent `auftrag-anlegen`)\n- `auftraege.prioritaet` (owner: intent `auftrag-anlegen`)\n- `auftraege.einsatzort` (owner: intent `auftrag-anlegen`)\n- `material.auftrag` (owner: intent `material-erfassen`)\n- `material.bezeichnung` (owner: intent `material-erfassen`)\n- `material.menge` (owner: intent `material-erfassen`)\n- `material.einzelpreis` (owner: intent `material-erfassen`)\n- `rechnungen.auftrag` (owner: intent `rechnung-stellen`)\n- `rechnungen.rechnungsnummer` (owner: intent `rechnung-stellen`)\n- `rechnungen.rechnungsdatum` (owner: intent `rechnung-stellen`)\n- `rechnungen.betrag` (owner: intent `rechnung-stellen`)\n- `rechnungen.faellig_am` (owner: intent `rechnung-stellen`)\n- `rechnungen.bezahlt` (owner: intent `rechnung-stellen`)\n- `rechnungen.rechnung_pdf` (owner: intent `rechnung-stellen`)\n"
+    },
+    {
+      "slug": "material-erfassen",
+      "label": {
+        "de": "Material erfassen",
+        "en": "Record material"
+      },
+      "description": "Zu einem laufenden Auftrag mehrere Materialpositionen erfassen.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "material",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "auftrag": "picked",
+            "bezeichnung": "user",
+            "menge": "user",
+            "einzelpreis": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `material-erfassen` — Material erfassen\nZu einem laufenden Auftrag mehrere Materialpositionen erfassen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useMaterialErfassenFlow } from '@/lib/journey/flows/MaterialErfassen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: auftrag), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Auftrag auswählen\n2. Mehrere Positionen mit Bezeichnung, Menge und Einzelpreis erfassen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `material` — SEVERAL per run: `flow.lists.material` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.material}>` on their own step; the plan creates one record per entry:\n    - `auftrag`: from the record the user picks in this flow\n    - `bezeichnung`: the user enters it (bind it through the layer: form.field/…)\n    - `menge`: the user enters it (bind it through the layer: form.field/…)\n    - `einzelpreis`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `auftraege` columns titel, kunde, status\n\n## Success page\n- shows: `material.bezeichnung`, `material.menge`\n- next flows to offer: `rechnung-stellen`\n\n## Never write these — another flow or a tool owns them\n- `auftraege.kunde` (owner: intent `auftrag-anlegen`)\n- `auftraege.titel` (owner: intent `auftrag-anlegen`)\n- `auftraege.beschreibung` (owner: intent `auftrag-anlegen`)\n- `auftraege.art` (owner: intent `auftrag-anlegen`)\n- `auftraege.prioritaet` (owner: intent `auftrag-anlegen`)\n- `auftraege.einsatzort` (owner: intent `auftrag-anlegen`)\n- `auftraege.status` (owner: intent `auftrag-anlegen`)\n- `einsaetze.auftrag` (owner: intent `einsatz-planen`)\n- `einsaetze.mitarbeiter` (owner: intent `einsatz-planen`)\n- `einsaetze.beginn` (owner: intent `einsatz-planen`)\n- `einsaetze.ende` (owner: intent `einsatz-planen`)\n- `einsaetze.notiz` (owner: intent `einsatz-planen`)\n- `rechnungen.auftrag` (owner: intent `rechnung-stellen`)\n- `rechnungen.rechnungsnummer` (owner: intent `rechnung-stellen`)\n- `rechnungen.rechnungsdatum` (owner: intent `rechnung-stellen`)\n- `rechnungen.betrag` (owner: intent `rechnung-stellen`)\n- `rechnungen.faellig_am` (owner: intent `rechnung-stellen`)\n- `rechnungen.bezahlt` (owner: intent `rechnung-stellen`)\n- `rechnungen.rechnung_pdf` (owner: intent `rechnung-stellen`)\n"
+    },
+    {
+      "slug": "rechnung-stellen",
+      "label": {
+        "de": "Rechnung stellen",
+        "en": "Issue invoice"
+      },
+      "description": "Für einen erledigten Auftrag eine Rechnung anlegen und den Auftrag auf abgerechnet setzen.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "rechnungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "auftrag": "picked",
+            "rechnungsnummer": "user",
+            "rechnungsdatum": "derived:today",
+            "betrag": "user",
+            "faellig_am": "user",
+            "bezahlt": "fixed:false",
+            "rechnung_pdf": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "auftraege",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:abgerechnet"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `rechnung-stellen` — Rechnung stellen\nFür einen erledigten Auftrag eine Rechnung anlegen und den Auftrag auf abgerechnet setzen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useRechnungStellenFlow } from '@/lib/journey/flows/RechnungStellen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: auftrag), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `auftraege`: `{...flow.picks.auftraege.select} {...flow.pick('auftraege')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Erledigten Auftrag auswählen\n2. Rechnungsnummer, Datum, Betrag und Fälligkeit eingeben\n3. PDF anhängen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `rechnungen`:\n    - `auftrag`: from the record the user picks in this flow\n    - `rechnungsnummer`: the user enters it (bind it through the layer: form.field/…)\n    - `rechnungsdatum`: derived: today() — set it in the plan step, never ask\n    - `betrag`: the user enters it (bind it through the layer: form.field/…)\n    - `faellig_am`: the user enters it (bind it through the layer: form.field/…)\n    - `bezahlt`: fixed value `false` — set it in the plan step's values, never ask\n    - `rechnung_pdf`: the user enters it (bind it through the layer: form.field/…)\n- updates `auftraege`:\n    - `status`: fixed value `abgerechnet` — set it in the plan step's values, never ask\n\n## Reads\n- `auftraege` columns titel, kunde, status\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- unique (field=`rechnungen.rechnungsnummer`) — message: „Diese Rechnungsnummer ist schon vergeben.“\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Abrechnung zurücknehmen“ sets status=erledigt\n- shows: `rechnungen.rechnungsnummer`, `rechnungen.betrag`\n\n## Never write these — another flow or a tool owns them\n- `auftraege.kunde` (owner: intent `auftrag-anlegen`)\n- `auftraege.titel` (owner: intent `auftrag-anlegen`)\n- `auftraege.beschreibung` (owner: intent `auftrag-anlegen`)\n- `auftraege.art` (owner: intent `auftrag-anlegen`)\n- `auftraege.prioritaet` (owner: intent `auftrag-anlegen`)\n- `auftraege.einsatzort` (owner: intent `auftrag-anlegen`)\n- `einsaetze.auftrag` (owner: intent `einsatz-planen`)\n- `einsaetze.mitarbeiter` (owner: intent `einsatz-planen`)\n- `einsaetze.beginn` (owner: intent `einsatz-planen`)\n- `einsaetze.ende` (owner: intent `einsatz-planen`)\n- `einsaetze.notiz` (owner: intent `einsatz-planen`)\n- `material.auftrag` (owner: intent `material-erfassen`)\n- `material.bezeichnung` (owner: intent `material-erfassen`)\n- `material.menge` (owner: intent `material-erfassen`)\n- `material.einzelpreis` (owner: intent `material-erfassen`)\n"
+    }
+  ],
+  "public_pages": [],
+  "tools": [
+    {
+      "id": "auftrag-in-arbeit-setzen",
+      "purpose": "Täglich werden Einsätze geprüft, deren Beginn erreicht ist. Gehört der Auftrag dazu und steht auf „geplant“, wird sein Status auf „in Arbeit“ gesetzt. Aufträge mit anderem Status bleiben unverändert."
+    },
+    {
+      "id": "ueberfaellige-rechnungen-melden",
+      "purpose": "Werktags morgens eine Sammelmail an den Inhaber des API-Schlüssels. Sie listet alle unbezahlten Rechnungen auf, deren Fälligkeitsdatum vorbei ist, mit Rechnungsnummer, Betrag und Fälligkeit. Gibt es keine, wird keine Mail verschickt. Es werden keine Datensätze geändert."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Fotos und Dokumente am Auftrag",
+      "feature": "record_attachments"
+    },
+    {
+      "wish": "Umsatz je Monat als Diagramm (Zählung je Wert)",
+      "feature": "distribution_view"
+    },
+    {
+      "wish": "Kunden, Mitarbeiter und Material pflegen",
+      "feature": "record_form"
+    }
+  ],
+  "ownership": {
+    "auftraege": {
+      "kunde": "intent:auftrag-anlegen",
+      "titel": "intent:auftrag-anlegen",
+      "beschreibung": "intent:auftrag-anlegen",
+      "art": "intent:auftrag-anlegen",
+      "prioritaet": "intent:auftrag-anlegen",
+      "einsatzort": "intent:auftrag-anlegen",
+      "status": "tool:auftrag-in-arbeit-setzen"
+    },
+    "einsaetze": {
+      "auftrag": "intent:einsatz-planen",
+      "mitarbeiter": "intent:einsatz-planen",
+      "beginn": "intent:einsatz-planen",
+      "ende": "intent:einsatz-planen",
+      "notiz": "intent:einsatz-planen"
+    },
+    "material": {
+      "auftrag": "intent:material-erfassen",
+      "bezeichnung": "intent:material-erfassen",
+      "menge": "intent:material-erfassen",
+      "einzelpreis": "intent:material-erfassen"
+    },
+    "rechnungen": {
+      "auftrag": "intent:rechnung-stellen",
+      "rechnungsnummer": "intent:rechnung-stellen",
+      "rechnungsdatum": "intent:rechnung-stellen",
+      "betrag": "intent:rechnung-stellen",
+      "faellig_am": "intent:rechnung-stellen",
+      "bezahlt": "intent:rechnung-stellen",
+      "rechnung_pdf": "intent:rechnung-stellen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Einsatzplanung als Zeitleiste je Mitarbeiter (Einsätze nach Beginn und Ende)",
+      "Tafel der Aufträge nach Status: neu, geplant, in Arbeit, erledigt, abgerechnet",
+      "Karte der Einsatzorte aller Aufträge",
+      "Offene Rechnungen als Tabelle (nicht bezahlt), nach Fälligkeit sortiert",
+      "Umsatz je Monat als Diagramm aus Rechnungsbetrag nach Rechnungsdatum"
+    ],
+    "hints": [
+      "Überfällige Rechnungen hervorheben",
+      "Aufträge mit hoher Priorität zuerst zeigen"
+    ],
+    "views": [],
+    "writes": [
+      {
+        "entity": "einsaetze",
+        "fields": [
+          "beginn",
+          "ende",
+          "mitarbeiter"
+        ],
+        "how": "drag",
+        "rule": "Beim Verschieben in der Zeitleiste schreibt die Übersicht Beginn und Ende des gezogenen Einsatzes und, beim Ziehen in eine andere Zeile, den Mitarbeiter dieser Zeile."
+      },
+      {
+        "entity": "rechnungen",
+        "fields": [
+          "bezahlt"
+        ],
+        "how": "button",
+        "rule": "Der Knopf setzt Bezahlt der angeklickten Rechnung auf ja."
+      }
+    ],
+    "wishes": []
+  }
+}

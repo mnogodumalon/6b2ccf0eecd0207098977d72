@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "Kunden": {
+      "placeholders_set": 8,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten ohne numerische Felder, daher keine Formeln oder Standardwerte."
+    },
+    "Mitarbeiter": {
+      "placeholders_set": 4,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten ohne Datumspaar oder Mengenbezug, daher keine Formel und kein sinnvoller Standardwert."
+    },
+    "Aufträge": {
+      "placeholders_set": 3,
+      "defaults_keys": [
+        "status",
+        "prioritaet"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da der Auftrag keine numerischen Felder oder Datumspaare enthält."
+    },
+    "Einsätze": {
+      "placeholders_set": 5,
+      "defaults_keys": [
+        "beginn",
+        "ende"
+      ],
+      "computed_keys": [
+        "_einsatz_dauer_stunden",
+        "_einsatz_kosten"
+      ],
+      "reason": "Beginn/Ende bilden ein Datumspaar, daher Dauer in Stunden, und Kosten als Dauer mal Stundensatz des Mitarbeiters über applookup."
+    },
+    "Material": {
+      "placeholders_set": 4,
+      "defaults_keys": [
+        "menge"
+      ],
+      "computed_keys": [
+        "_material_gesamtpreis"
+      ],
+      "reason": "Gesamtpreis als virtuelle Summe aus Menge mal Einzelpreis, da beide Felder numerisch im Formular vorhanden sind und kein Gesamtfeld existiert."
+    },
+    "Rechnungen": {
+      "placeholders_set": 5,
+      "defaults_keys": [
+        "rechnungsdatum",
+        "faellig_am",
+        "bezahlt"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formel, da der Betrag über applookup keine numerische Zielspalte hat und nicht aus anderen Feldern berechenbar ist."
+    }
+  }
+}

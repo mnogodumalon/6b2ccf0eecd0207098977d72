@@ -1,0 +1,43 @@
+{
+  "KundenDialog.tsx": {
+    "kunde_vorname": "z. B. Thomas",
+    "kunde_nachname": "z. B. Müller",
+    "firma": "z. B. Müller Elektro GmbH",
+    "email": "z. B. t.mueller@beispiel.de",
+    "strasse": "z. B. Hauptstraße",
+    "hausnummer": "z. B. 12a",
+    "plz": "z. B. 80331",
+    "ort": "z. B. München"
+  },
+  "MitarbeiterDialog.tsx": {
+    "mitarbeiter_vorname": "z. B. Thomas",
+    "mitarbeiter_nachname": "z. B. Müller",
+    "qualifikation": "z. B. Elektroinstallateur",
+    "stundensatz": "z. B. 55"
+  },
+  "AuftraegeDialog.tsx": {
+    "kunde": "Welcher Kunde?",
+    "titel": "z. B. Steckdose defekt",
+    "beschreibung": "Was ist zu tun?"
+  },
+  "EinsaetzeDialog.tsx": {
+    "auftrag": "Welcher Auftrag?",
+    "mitarbeiter": "Welcher Mitarbeiter?",
+    "beginn": "Wann beginnt der Einsatz?",
+    "ende": "Wann endet der Einsatz?",
+    "notiz": "Hinweise zum Einsatz"
+  },
+  "MaterialDialog.tsx": {
+    "auftrag": "Welcher Auftrag?",
+    "bezeichnung": "z. B. NYM-J 3x1,5 mm²",
+    "menge": "z. B. 25",
+    "einzelpreis": "z. B. 1,20"
+  },
+  "RechnungenDialog.tsx": {
+    "auftrag": "Welcher Auftrag?",
+    "rechnungsnummer": "z. B. RE-2026-001",
+    "rechnungsdatum": "Wann wurde die Rechnung gestellt?",
+    "betrag": "z. B. 1250,00",
+    "faellig_am": "Bis wann ist sie fällig?"
+  }
+}

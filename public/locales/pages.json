@@ -1,0 +1,40 @@
+{
+  "pages": {
+    "en": {
+      "Alle Rechnungen sind bezahlt.": "All invoices are paid.",
+      "Als bezahlt markieren": "Mark as paid",
+      "Auftrag anlegen": "Create order",
+      "Bezahlt": "Paid",
+      "Bitte im Ablauf „Einsatz planen“ bestätigen.": "Please confirm in the \"Schedule job\" flow.",
+      "Bitte im Ablauf „Rechnung stellen“ bestätigen.": "Please confirm in the \"Create invoice\" flow.",
+      "Das Ende muss nach dem Beginn liegen.": "The end must be after the start.",
+      "Den Status bitte im Auftrag ändern.": "Please change the status in the order.",
+      "Einsatz": "Job",
+      "Einsatz planen": "Schedule job",
+      "Einsatz verschoben": "Job rescheduled",
+      "Ersten Auftrag anlegen": "Create first order",
+      "Heute im Einsatz: {0}.": "On the job today: {0}.",
+      "Heute keine Einsätze — als Nächstes {0} bei {1} am {2}.": "No jobs today — next is {0} at {1} on {2}.",
+      "Hohe Priorität": "High priority",
+      "Material erfassen": "Record materials",
+      "Noch keine Einsätze geplant — leg einen Auftrag an und plane den ersten Einsatz.": "No jobs scheduled yet — create an order and schedule the first job.",
+      "Offene Rechnungen": "Open invoices",
+      "Ohne Einsatz": "No job",
+      "Ohne Titel": "Untitled",
+      "Rechnung stellen": "Create invoice",
+      "Rechnung {0} — als bezahlt markiert": "Invoice {0} — marked as paid",
+      "Rechnungsdatum": "Invoice date",
+      "Richte deinen Betrieb ein: Lege den ersten Auftrag mit Kunde an.": "Set up your business: Create your first order with a customer.",
+      "Umsatz": "Revenue",
+      "Umsatz je Monat": "Revenue per month",
+      "erledigt / abgerechnet": "completed / invoiced",
+      "geplant": "scheduled",
+      "in Arbeit": "in progress",
+      "neu": "new",
+      "{0} ist in dieser Zeit bereits eingeplant.": "{0} is already scheduled at this time.",
+      "Überfällig: {0} — {1} offen, älteste Fälligkeit war {2}.": "Overdue: {0} — {1} outstanding, oldest due date was {2}.",
+      "überfällig": "overdue"
+    }
+  },
+  "v": 1
+}
