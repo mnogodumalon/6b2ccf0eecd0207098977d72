@@ -34,7 +34,7 @@ Changes `auftraege`: the record to change is picked (`flow.pick('auftraege')`), 
  */
 import { replaceRoute, routeHash } from '@/lib/host';
 import { useEffect, useRef, useState } from 'react';
-import { readJourneyExtra, writeJourneyExtra } from '@/lib/journey/draft';
+import { JOURNEY_RESET_EVENT, readJourneyExtra, writeJourneyExtra } from '@/lib/journey/draft';
 import { DOOR_PARENTS, nounOne } from '@/config/plan';
 import { syncDoorsAfterWrite } from '@/lib/publicDoors';
 import {
@@ -71,7 +71,8 @@ export interface EinsatzPlanenFlowOptions {
     auftraege?: (record: JourneyRecord, ctx: RefContext) => SelectItemLike;
   };
   /** A page-side narrowing per pick, on top of the plan's filter (J-3): the
-   *  questions of the picked event, the open ones — `r => fieldRef(r, 'veranstaltung') === eventId`. */
+   *  questions of the picked event, the open ones — `r => fieldRef(r, 'veranstaltung') === eventId`.
+   *  It may read the page's state: the loaded records are narrowed again on every render. */
   where?: {
     auftrag?: (record: JourneyRecord) => boolean;
     mitarbeiter?: (record: JourneyRecord) => boolean;
@@ -347,7 +348,19 @@ export function useEinsatzPlanenFlow(options: EinsatzPlanenFlowOptions = {}) {
   /** Validate every field the wizard asks in step `n` — for StepNav.onNext. */
   const validateStep = (n: number): boolean =>
     formList.every(f => f.validate(f.keys.filter(k => steps[k] === n)))    && Object.entries(targets).every(([k, t]) => steps[k] !== n || !!t.selectedId);
-  const reset = () => { submit.reset(); formList.forEach(f => f.reset()); setAuftraegeTargetId(null); writeJourneyExtra('einsatz-planen', 'target:auftraege', null); mirrorRecordParam(null); };
+  // What this hook keeps of ONE journey besides the forms: the records it changes, the list entries.
+  // It ends with the journey — on `reset()`, on „Verwerfen“ in the shell, on „Weitere anlegen“ on the
+  // success card (the runner tells: JOURNEY_RESET_EVENT). Left behind, the next run changed the record
+  // of the last one (24.12.2026).
+  const forgetOwn = () => { setAuftraegeTargetId(null); writeJourneyExtra('einsatz-planen', 'target:auftraege', null); mirrorRecordParam(null); };
+  const forgetOwnRef = useRef(forgetOwn);
+  forgetOwnRef.current = forgetOwn;
+  useEffect(() => {
+    const heard = (e: Event) => { if ((e as CustomEvent<string | null>).detail === 'einsatz-planen') forgetOwnRef.current(); };
+    window.addEventListener(JOURNEY_RESET_EVENT, heard);
+    return () => window.removeEventListener(JOURNEY_RESET_EVENT, heard);
+  }, []);
+  const reset = () => { formList.forEach(f => f.reset()); submit.reset(); };
 
   /** The counter-action of the changed record — `undo={flow.undo}` on <SuccessStep> (PV-15). */
   const flowUndo = auftraegeTargetId

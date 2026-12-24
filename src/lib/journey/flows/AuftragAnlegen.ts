@@ -33,7 +33,7 @@
  */
 import { replaceRoute, routeHash } from '@/lib/host';
 import { useEffect, useRef, useState } from 'react';
-import { readJourneyExtra, writeJourneyExtra } from '@/lib/journey/draft';
+import { JOURNEY_RESET_EVENT, readJourneyExtra, writeJourneyExtra } from '@/lib/journey/draft';
 import { DOOR_PARENTS, nounOne } from '@/config/plan';
 import { syncDoorsAfterWrite } from '@/lib/publicDoors';
 import {
@@ -65,7 +65,8 @@ export interface AuftragAnlegenFlowOptions {
     kunde?: (record: JourneyRecord, ctx: RefContext) => SelectItemLike;
   };
   /** A page-side narrowing per pick, on top of the plan's filter (J-3): the
-   *  questions of the picked event, the open ones — `r => fieldRef(r, 'veranstaltung') === eventId`. */
+   *  questions of the picked event, the open ones — `r => fieldRef(r, 'veranstaltung') === eventId`.
+   *  It may read the page's state: the loaded records are narrowed again on every render. */
   where?: {
     kunde?: (record: JourneyRecord) => boolean;
   };
@@ -246,7 +247,19 @@ export function useAuftragAnlegenFlow(options: AuftragAnlegenFlowOptions = {}) {
   /** Validate every field the wizard asks in step `n` — for StepNav.onNext. */
   const validateStep = (n: number): boolean =>
     formList.every(f => f.validate(f.keys.filter(k => steps[k] === n)));
-  const reset = () => { submit.reset(); formList.forEach(f => f.reset()); };
+  // What this hook keeps of ONE journey besides the forms: the records it changes, the list entries.
+  // It ends with the journey — on `reset()`, on „Verwerfen“ in the shell, on „Weitere anlegen“ on the
+  // success card (the runner tells: JOURNEY_RESET_EVENT). Left behind, the next run changed the record
+  // of the last one (24.12.2026).
+  const forgetOwn = () => { };
+  const forgetOwnRef = useRef(forgetOwn);
+  forgetOwnRef.current = forgetOwn;
+  useEffect(() => {
+    const heard = (e: Event) => { if ((e as CustomEvent<string | null>).detail === 'auftrag-anlegen') forgetOwnRef.current(); };
+    window.addEventListener(JOURNEY_RESET_EVENT, heard);
+    return () => window.removeEventListener(JOURNEY_RESET_EVENT, heard);
+  }, []);
+  const reset = () => { formList.forEach(f => f.reset()); submit.reset(); };
 
   /** The ways this flow may end — spread as `variants={flow.actions}` onto <SummaryStep> (PV-14). */
   const flowActions = [

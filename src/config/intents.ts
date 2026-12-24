@@ -43,10 +43,10 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
-  { path: '/intents/auftrag-anlegen', label: { de: 'Auftrag anlegen', en: 'Create job' }, icon: IconClipboardPlus, description: 'Neuen Auftrag für einen Kunden erfassen, mit Art, Priorität und Einsatzort.' },
-  { path: '/intents/einsatz-planen', label: { de: 'Einsatz planen', en: 'Schedule assignment' }, icon: IconCalendarEvent, description: 'Einem offenen Auftrag einen Mitarbeiter mit Beginn und Ende zuweisen, ohne Doppelbelegung; der Auftrag wird geplant.' },
-  { path: '/intents/material-erfassen', label: { de: 'Material erfassen', en: 'Record material' }, icon: IconPackage, description: 'Zu einem laufenden Auftrag mehrere Materialpositionen erfassen.' },
-  { path: '/intents/rechnung-stellen', label: { de: 'Rechnung stellen', en: 'Issue invoice' }, icon: IconFileInvoice, description: 'Für einen erledigten Auftrag eine Rechnung anlegen und den Auftrag auf abgerechnet setzen.' },
+  { path: '/intents/auftrag-anlegen', label: { de: 'Auftrag anlegen', en: 'Create job' }, icon: IconClipboardPlus, description: { de: 'Neuen Auftrag für einen Kunden erfassen, mit Art, Priorität und Einsatzort.', en: 'Create a new order for a customer, with type, priority, and job location.' } },
+  { path: '/intents/einsatz-planen', label: { de: 'Einsatz planen', en: 'Schedule assignment' }, icon: IconCalendarEvent, description: { de: 'Einem offenen Auftrag einen Mitarbeiter mit Beginn und Ende zuweisen, ohne Doppelbelegung; der Auftrag wird geplant.', en: 'Assign an employee to an open order with start and end, without double booking; the order will be scheduled.' } },
+  { path: '/intents/material-erfassen', label: { de: 'Material erfassen', en: 'Record material' }, icon: IconPackage, description: { de: 'Zu einem laufenden Auftrag mehrere Materialpositionen erfassen.', en: 'Record multiple material items for an ongoing order.' } },
+  { path: '/intents/rechnung-stellen', label: { de: 'Rechnung stellen', en: 'Issue invoice' }, icon: IconFileInvoice, description: { de: 'Für einen erledigten Auftrag eine Rechnung anlegen und den Auftrag auf abgerechnet setzen.', en: 'Create an invoice for a completed order and set the order to invoiced.' } },
   // </custom:intents>
 ];
 
@@ -66,5 +66,5 @@ export const INTENTS_PENDING = false;
  * pulsing "werden erstellt …" in every deployed Phase-1 bundle forever — no
  * code path redeploys Phase 1 without the flag (live 03.09.2026).
  */
-export const INTENTS_PENDING_SINCE: string | null = '2026-12-24T07:53:03+00:00';
+export const INTENTS_PENDING_SINCE: string | null = null;
 export const PENDING_MAX_MINUTES = 30;

@@ -36,7 +36,7 @@
  */
 import { replaceRoute, routeHash } from '@/lib/host';
 import { useEffect, useRef, useState } from 'react';
-import { readJourneyExtra, writeJourneyExtra } from '@/lib/journey/draft';
+import { JOURNEY_RESET_EVENT, readJourneyExtra, writeJourneyExtra } from '@/lib/journey/draft';
 import { DOOR_PARENTS, nounOne } from '@/config/plan';
 import { syncDoorsAfterWrite } from '@/lib/publicDoors';
 import {
@@ -68,7 +68,8 @@ export interface MaterialErfassenFlowOptions {
     auftrag?: (record: JourneyRecord, ctx: RefContext) => SelectItemLike;
   };
   /** A page-side narrowing per pick, on top of the plan's filter (J-3): the
-   *  questions of the picked event, the open ones — `r => fieldRef(r, 'veranstaltung') === eventId`. */
+   *  questions of the picked event, the open ones — `r => fieldRef(r, 'veranstaltung') === eventId`.
+   *  It may read the page's state: the loaded records are narrowed again on every render. */
   where?: {
     auftrag?: (record: JourneyRecord) => boolean;
   };
@@ -123,6 +124,13 @@ export function useMaterialErfassenFlow(options: MaterialErfassenFlowOptions = {
   });
   const [materialEntries, setMaterialEntries] = useState<ListEntry[]>(() => readJourneyExtra<ListEntry[]>('material-erfassen', 'list:material') ?? []);
   useEffect(() => { writeJourneyExtra('material-erfassen', 'list:material', materialEntries.length ? materialEntries : null); }, [materialEntries]);
+  // „Weiter“ without a single entry was refused — the block says so until one is there
+  const [materialMissing, setMaterialMissing] = useState(false);
+  // the list's step is where its editor is TYPED; a field the editor carries from another step
+  // (the order every entry belongs to, picked in step 1) is not an entry of its own and stays across entries
+  const materialStep = steps['menge'];
+  const materialAsked = (["menge", "auftrag", "bezeichnung", "einzelpreis"] as string[]).filter(k => steps[k] === materialStep);
+  const materialCarried = (["menge", "auftrag", "bezeichnung", "einzelpreis"] as string[]).filter(k => steps[k] !== materialStep);
   const forms: MaterialErfassenForms = { material };
   // the editor of a list is not a record of its own: the review and the success
   // page read the entries (PlanStep.review), never the half-filled editor
@@ -161,6 +169,8 @@ export function useMaterialErfassenFlow(options: MaterialErfassenFlowOptions = {
     material: {
       entries: materialEntries,
       count: materialEntries.length,
+      /** „Weiter“ was pressed without an entry — <ListEntries> shows the sentence. */
+      missing: materialMissing,
       label: nounOne('material', entityLabel('material')),
       /** Validates the editor and takes its values as one more `material`; false when a required field is empty. */
       add: (): boolean => {
@@ -173,7 +183,9 @@ export function useMaterialErfassenFlow(options: MaterialErfassenFlowOptions = {
         const values = material.payload();
         const labels = { ...material.labels };
         setMaterialEntries(list => [...list, { id, values, labels, rows }]);
-        material.reset();
+        setMaterialMissing(false);
+        // what the editor carries from another step belongs to the next entry too
+        material.reset(Object.fromEntries(materialCarried.map(k => [k, material.values[k]])) as FormValues, labels);
         return true;
       },
       remove: (id: string) => setMaterialEntries(list => list.filter(e => e.id !== id)),
@@ -266,9 +278,25 @@ export function useMaterialErfassenFlow(options: MaterialErfassenFlowOptions = {
   };
   /** Validate every field the wizard asks in step `n` — for StepNav.onNext. */
   const validateStep = (n: number): boolean =>
-    formList.every(f => f.validate(f.keys.filter(k => steps[k] === n)))    // the list's step: a filled editor is taken as one more entry; at least one entry is needed
-    && (steps['menge'] !== n || (hasValues(material) ? lists.material.add() : materialEntries.length > 0 || material.validate()));
-  const reset = () => { submit.reset(); formList.forEach(f => f.reset()); material.reset(); setMaterialEntries([]); };
+    formList.every(f => f.validate(f.keys.filter(k => steps[k] === n)))    // the list's step: a filled editor is taken as one more entry; at least one entry is needed. On another
+    // step the editor's fields asked THERE are checked like any form's (a pick every entry carries).
+    && (materialStep !== n
+      ? material.validate(material.keys.filter(k => steps[k] === n))
+      : hasValues(material, materialAsked) ? lists.material.add()
+      : materialEntries.length > 0 || (material.validate(), setMaterialMissing(true), false));
+  // What this hook keeps of ONE journey besides the forms: the records it changes, the list entries.
+  // It ends with the journey — on `reset()`, on „Verwerfen“ in the shell, on „Weitere anlegen“ on the
+  // success card (the runner tells: JOURNEY_RESET_EVENT). Left behind, the next run changed the record
+  // of the last one (24.12.2026).
+  const forgetOwn = () => { material.reset(); setMaterialEntries([]); setMaterialMissing(false); };
+  const forgetOwnRef = useRef(forgetOwn);
+  forgetOwnRef.current = forgetOwn;
+  useEffect(() => {
+    const heard = (e: Event) => { if ((e as CustomEvent<string | null>).detail === 'material-erfassen') forgetOwnRef.current(); };
+    window.addEventListener(JOURNEY_RESET_EVENT, heard);
+    return () => window.removeEventListener(JOURNEY_RESET_EVENT, heard);
+  }, []);
+  const reset = () => { formList.forEach(f => f.reset()); submit.reset(); };
 
   return {
     slug: 'material-erfassen' as const,

@@ -14,7 +14,7 @@ index.css is pre-generated with the shared design system. Do NOT edit it.
 src/config/ai-features.ts is editable — set AI_PHOTO_SCAN['Entity'] = true to enable photo scan in dialogs.
 NEVER use Bash cat/echo/heredoc for file operations — always use Read/Write/Edit tools.
 
-Generated 239 scaffold files:
+Generated 233 scaffold files:
   - src/App.tsx
   - src/main.tsx
   - src/components/AppRouter.tsx
@@ -26,7 +26,6 @@ Generated 239 scaffold files:
   - src/types/la-widgets.d.ts
   - src/components/PageShell.tsx
   - src/pages/WorkbenchPage.tsx
-  - src/pages/DashboardOverview.tsx
   - src/pages/DashboardReady.tsx
   - src/components/DashboardStates.tsx
   - src/components/ConfirmDialog.tsx
@@ -57,12 +56,6 @@ Generated 239 scaffold files:
   - src/components/DatePicker.tsx
   - .placeholder-tasks.json
   - src/config/form-enhancements/types.ts
-  - src/config/form-enhancements/Kunden.ts
-  - src/config/form-enhancements/Mitarbeiter.ts
-  - src/config/form-enhancements/Auftraege.ts
-  - src/config/form-enhancements/Einsaetze.ts
-  - src/config/form-enhancements/Material.ts
-  - src/config/form-enhancements/Rechnungen.ts
   - scripts/parse-formulas.mjs
   - scripts/apply-placeholders.mjs
   - scripts/keep-placeholders.mjs
@@ -154,6 +147,8 @@ Generated 239 scaffold files:
   - src/lib/journey/flows/EinsatzPlanen.ts
   - src/lib/journey/flows/MaterialErfassen.ts
   - src/lib/journey/flows/RechnungStellen.ts
+  - src/lib/journey/pages/StoerungMelden.ts
+  - src/pages/public/designed/StoerungMelden.tsx
   - src/components/public/DesignedDisplay.tsx
   - src/lib/journey/displayOrder.ts
   - src/lib/journey/refNames.ts
@@ -186,7 +181,6 @@ Generated 239 scaffold files:
   - src/lib/ai.ts
   - src/components/VersionCheck.tsx
   - src/components/AttachmentsSection.tsx
-  - src/config/ai-features.ts
   - src/lib/formatters.ts
   - src/lib/polish.ts
   - src/hooks/useDashboardData.ts
@@ -234,6 +228,7 @@ Generated 239 scaffold files:
   - src/components/widgets/QrCode.tsx
   - src/components/widgets/QrCode.example.tsx
   - src/components/widgets/PublicPageQr.tsx
+  - src/components/widgets/JoinQr.tsx
   - src/components/widgets/SubmissionEditLink.tsx
   - src/components/widgets/RecordDoorLink.tsx
   - tsconfig.app.json
@@ -252,7 +247,6 @@ Generated 239 scaffold files:
   - src/components/EntityCrud.tsx
   - src/types/leaflet-plugins.d.ts
   - .lane-context.md
-  - src/theme/custom-colors.css
   - scripts/check-scheme.mjs
 
 ## The enrich() output contract
