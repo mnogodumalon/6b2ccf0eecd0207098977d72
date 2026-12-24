@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconClipboardPlus, IconCalendarEvent, IconPackage, IconFileInvoice } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,10 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/auftrag-anlegen', label: { de: 'Auftrag anlegen', en: 'Create job' }, icon: IconClipboardPlus, description: 'Neuen Auftrag für einen Kunden erfassen, mit Art, Priorität und Einsatzort.' },
+  { path: '/intents/einsatz-planen', label: { de: 'Einsatz planen', en: 'Schedule assignment' }, icon: IconCalendarEvent, description: 'Einem offenen Auftrag einen Mitarbeiter mit Beginn und Ende zuweisen, ohne Doppelbelegung; der Auftrag wird geplant.' },
+  { path: '/intents/material-erfassen', label: { de: 'Material erfassen', en: 'Record material' }, icon: IconPackage, description: 'Zu einem laufenden Auftrag mehrere Materialpositionen erfassen.' },
+  { path: '/intents/rechnung-stellen', label: { de: 'Rechnung stellen', en: 'Issue invoice' }, icon: IconFileInvoice, description: 'Für einen erledigten Auftrag eine Rechnung anlegen und den Auftrag auf abgerechnet setzen.' },
   // </custom:intents>
 ];
 
@@ -52,7 +57,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with

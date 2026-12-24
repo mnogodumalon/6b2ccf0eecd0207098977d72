@@ -25,6 +25,11 @@ const FilesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ defaul
 const PublicPagesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.PublicPagesPage })));
 const FlowsPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.FlowsPage })));
 // <custom:imports>
+const IntentAuftragAnlegenPage = lazy(() => import('@/pages/intents/AuftragAnlegenPage'));
+import { DashboardSkeleton } from '@/components/DashboardStates';
+const IntentEinsatzPlanenPage = lazy(() => import('@/pages/intents/EinsatzPlanenPage'));
+const IntentMaterialErfassenPage = lazy(() => import('@/pages/intents/MaterialErfassenPage'));
+const IntentRechnungStellenPage = lazy(() => import('@/pages/intents/RechnungStellenPage'));
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
@@ -134,6 +139,10 @@ export default function App() {
                 <Route path="ablaeufe/:slug" element={<FlowsPage />} />
                 <Route path="ablaeufe/:slug/:tab" element={<FlowsPage />} />
                 {/* <custom:routes> */}
+                <Route path="intents/auftrag-anlegen" element={<Suspense fallback={<DashboardSkeleton />}><IntentAuftragAnlegenPage /></Suspense>} />
+                <Route path="intents/einsatz-planen" element={<Suspense fallback={<DashboardSkeleton />}><IntentEinsatzPlanenPage /></Suspense>} />
+                <Route path="intents/material-erfassen" element={<Suspense fallback={<DashboardSkeleton />}><IntentMaterialErfassenPage /></Suspense>} />
+                <Route path="intents/rechnung-stellen" element={<Suspense fallback={<DashboardSkeleton />}><IntentRechnungStellenPage /></Suspense>} />
                 {/* </custom:routes> */}
                 {/* An unknown hash (a bookmark from before a rebuild renamed the
                     flows, a mistyped link) must not be a blank page. */}
